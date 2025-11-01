@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="/img/linklock.png" sizes="16x16">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Locker | Create Locked Link</title>
+  <style>
+   /* Make sure your body and html fill screen */
+  body, html {
+     display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      overflow-x: hidden;
+    background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
+    overflow-x: hidden;
+    font-family: 'Orbitron', sans-serif;
+    color: white;
+  }
+
+  /* Canvas fills full screen and sits behind everything */
+  #matrixCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0; /* behind other content */
+    pointer-events: none; /* let clicks pass through */
+    background: transparent;
+  }
+
+
+
+    .container {
+      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px 30px 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 255, 255, 0.2);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      box-sizing: border-box;
+      margin-top: 40px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 36px;
+      color: #00ffff;
+      text-align: center;
+    }
+    h3 {
+        
+        margin-bottom: 20px;
+      font-size: 30px;
+      color: #00ffff;
+      text-align: center;
+      }
+
+    input, button {
+      width: 100%;
+      padding: 16px;
+      margin: 12px 0;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      box-sizing: border-box;
+    }
+
+    input {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    input::placeholder {
+      color: #ccc;
+    }
+
+    button {
+      background: #00ffff;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .radio-group {
+      display: flex;
+      justify-content: space-between;
+      margin: 20px 0;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .radio-group input[type="radio"] {
+      display: none;
+    }
+
+    .radio-group label {
+      position: relative;
+      padding-left: 32px;
+      cursor: pointer;
+      color: #00ffff;
+      font-size: 17px;
+      user-select: none;
+    }
+
+    /* Custom radio circle */
+    .radio-group label::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #00ffff;
+      background-color: transparent;
+      box-shadow: 0 0 6px rgba(0, 255, 255, 0.5);
+      transition: all 0.2s ease-in-out;
+    }
+
+    .radio-group input[type="radio"]:checked + label::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 11px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #00ffff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .message {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #add8e6;
+      word-break: break-word;
+      min-height: 40px;
+    }
+
+    /* Responsive for smaller devices */
+    @media (max-width: 600px) {
+      .container {
+        padding: 30px 20px 30px 20px;
+        width: 95vw;
+        max-width: 100%;
+      }
+
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 24px;
+      }
+
+      input, button {
+        font-size: 16px;
+        padding: 14px;
+      }
+
+      .radio-group {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .radio-group label {
+        font-size: 16px;
+        padding-left: 28px;
+      }
+
+      .radio-group label::before {
+        width: 18px;
+        height: 18px;
+        top: 3px;
+        border-width: 2px;
+      }
+
+      .radio-group input[type="radio"]:checked + label::after {
+        width: 8px;
+        height: 8px;
+        top: 7px;
+        left: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+
+<div class="container">
+  <h2>Ahmad TOOLS</h2>
+  <h3>Create a Locked Link</h3>
+
+  <form method="POST" action="">
+    <input type="url" name="original_link" placeholder="Paste your link here..." required>
+
+    <label>Choose Lock Type:</label>
+    <div class="radio-group">
+      <input type="radio" id="password" name="lock_type" value="password" checked>
+      <label for="password">Password Lock</label>
+
+      <input type="radio" id="follow" name="lock_type" value="follow">
+      <label for="follow">Follow to Unlock</label>
+    </div>
+
+    <div id="password_field">
+      <input type="text" name="password" placeholder="Set Password">
+    </div>
+
+    <div id="follow_fields" class="hidden">
+      <input type="text" name="button_text" placeholder="Button Text (e.g. Join Our Telegram)">
+      <input type="url" name="follow_url" placeholder="Paste Follow URL (e.g. Telegram/Instagram)">
+    </div>
+
+    <button type="submit" name="create">Generate Locked Link</button>
+
+      </form>
+
+  <script>
+    const radios = document.querySelectorAll('input[name="lock_type"]');
+    const passField = document.getElementById('password_field');
+    const followFields = document.getElementById('follow_fields');
+
+    radios.forEach(radio => {
+      radio.addEventListener('change', () => {
+        if (radio.value === 'password') {
+          passField.classList.remove('hidden');
+          followFields.classList.add('hidden');
+        } else {
+          passField.classList.add('hidden');
+          followFields.classList.remove('hidden');
+        }
+      });
+    });
+  </script>
+
+<script src="js/script.js"></script>
+
+
+</div></body>
+</html>
